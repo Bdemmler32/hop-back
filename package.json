@@ -1,0 +1,20 @@
+{
+  "name": "hop-back",
+  "version": "0.1.0",
+  "description": "3D frog-crossing game prototype",
+  "scripts": {
+    "test": "node test/bot.mjs 60",
+    "build": "node build.mjs",
+    "shots": "node test/shots.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/grandstander": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "three": "^0.188.0"
+  },
+  "type": "module"
+}

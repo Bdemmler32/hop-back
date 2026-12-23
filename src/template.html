@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hop Back</title>
+<meta name="claude:search" content="Hop Back is a 3D frog game prototype with one suburban level. You hop a frog across roads and lawns, find missing frogs, and carry each one to the pond. The camera turns around after every rescue. A tongue button grabs bugs for hearts and short powers. Lane-crossing arcade game, low-poly look, touch, keyboard and controller.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+@font-face{font-family:Grandstander;src:url(data:font/woff2;base64,__FONT__) format("woff2");font-weight:100 900}
+:root{color-scheme:light;--ink:#2d2140;--cream:#fff3dc;--red:#ff5a4d;--lime:#b9ee3f;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#f9b995;overscroll-behavior:none}
+body{color:var(--ink);font:600 17px/1.4 Grandstander,ui-rounded,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s}
+.playing #hud{opacity:1}
+#hearts,#frogs{position:absolute;top:calc(14px + var(--t));display:flex;gap:4px}
+#hearts{left:calc(14px + var(--l))}
+#hearts svg{width:29px;fill:var(--red);stroke:var(--ink);stroke-width:2.500;overflow:visible;transition:transform .25s,fill .25s}
+#hearts .off{fill:#2d214066;transform:scale(.82)}
+#frogs{left:50%;transform:translateX(-50%);background:#2d2140c4;border-radius:22px;padding:5px 9px;gap:7px}
+#frogs i{width:29px;height:27px;opacity:.38;filter:grayscale(.65);transition:.3s}
+#frogs svg{display:block;width:100%}
+#frogs .carried{opacity:1;filter:none;animation:bob .5s infinite alternate}
+#frogs .home{opacity:1;filter:none}
+@keyframes bob{to{transform:translateY(-4px) scale(1.12)}}
+#pauseB{position:absolute;right:calc(10px + var(--r));top:calc(8px + var(--t));width:46px;height:46px;border-radius:50%;background:#2d2140c4;pointer-events:none;display:grid;place-items:center}
+.playing #pauseB,.playing #lick{pointer-events:auto}
+#pauseB svg{width:18px;fill:var(--cream)}
+#powers{position:absolute;left:calc(14px + var(--l));top:calc(56px + var(--t));display:grid;gap:6px;justify-items:start}
+#powers div{position:relative;overflow:hidden;background:#2d2140c4;color:var(--cream);font-size:14px;line-height:1;padding:8px 12px 6px;border-radius:14px}
+#powers div::before{content:"";position:absolute;inset:0;background:var(--p);opacity:.62;transform-origin:left;transform:scaleX(var(--k,1))}
+#powers span{position:relative}
+#lick{position:absolute;right:calc(18px + var(--r));bottom:calc(26px + var(--b));width:104px;height:104px;border-radius:50%;background:none;padding:0;pointer-events:none;touch-action:none}
+#lick:active{transform:scale(.93)}
+#lick svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#meter path{fill:none;stroke:#2d214077;stroke-width:8;stroke-linecap:round;transition:stroke .2s}
+#meter path.on{stroke:var(--lime)}
+#lick.full #meter{animation:glow .7s infinite alternate}
+@keyframes glow{to{filter:drop-shadow(0 0 7px #eaffa0)}}
+#hint{position:absolute;left:50%;bottom:calc(150px + var(--b));transform:translate(-50%,8px);width:max-content;max-width:min(84vw,420px);text-align:center;background:var(--cream);border-radius:18px;padding:10px 18px 8px;line-height:1.25;opacity:0;transition:.22s}
+#hint.on{opacity:1;transform:translate(-50%,0)}
+#arrow{position:absolute;left:0;top:0;width:0;height:0}
+#arrow svg{position:absolute;left:-25px;top:-25px;width:50px;filter:drop-shadow(0 2px 0 #2d214066)}
+#arrowN{position:absolute;left:-20px;width:40px;top:-10px;text-align:center;font-size:15px;line-height:20px;font-weight:800;color:var(--ink)}
+#flash{position:fixed;inset:0;background:var(--red);opacity:0;pointer-events:none}
+.slow::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 60px #ffe88a80}
+
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(20px + var(--t)) calc(20px + var(--r)) calc(30px + var(--b)) calc(20px + var(--l));text-align:center;overflow:auto}
+h1{font-weight:900;font-size:clamp(64px,21vw,128px);line-height:.8;letter-spacing:-.035em;margin:clamp(26px,9vh,90px) 0 0;color:var(--cream);text-shadow:0 5px 0 var(--ink),0 0 0 var(--ink);-webkit-text-stroke:10px var(--ink);paint-order:stroke fill}
+h1 span{display:block}h1 .turn{transform:rotate(180deg) translateY(.05em);color:var(--lime)}
+.lead{margin:auto 0 16px;max-width:21em;background:var(--cream);border-radius:20px;padding:13px 20px 11px;line-height:1.35}
+.big{background:var(--red);color:#fff;font-weight:800;font-size:24px;line-height:1;padding:20px 46px 15px;border-radius:32px;box-shadow:0 6px 0 var(--ink)}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.sheet{justify-content:center;background:#2d214099}
+.card{background:var(--cream);border-radius:30px;padding:30px 24px 24px;width:min(100%,370px);display:grid;gap:12px;justify-items:stretch;margin:auto}
+h2{font-weight:900;font-size:36px;line-height:1;margin:0}
+.card p{margin:0}
+.card .big{padding-inline:20px;margin-bottom:6px}
+.card .alt{background:#f0d9bd;border-radius:24px;padding:14px 18px 11px;min-height:48px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#stars{list-style:none;margin:2px 0 6px;padding:0;display:grid;gap:8px;text-align:left}
+#stars li{display:flex;align-items:center;gap:10px;opacity:.6}
+#stars svg{width:32px;flex:none;fill:#dcc3a4}
+#stars .ok{opacity:1}#stars .ok svg{fill:#ffb52e;stroke:var(--ink);stroke-width:1.500}
+@media(max-height:480px){h1{font-size:64px;margin-top:0}h1 span{display:inline-block;margin:0 .1em}#lick{width:92px;height:92px;bottom:calc(16px + var(--b))}#hint{bottom:calc(18px + var(--b))}.card{padding:18px 20px;gap:8px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Game view"></canvas>
+<div id="hud">
+  <div id="hearts" role="img"></div><div id="frogs" role="img"></div>
+  <button id="pauseB" aria-label="Pause"><svg viewBox="0 0 18 18"><rect x="2" y="1" width="5" height="16" rx="2"/><rect x="11" y="1" width="5" height="16" rx="2"/></svg></button>
+  <div id="powers"><div id="pDragon" style="--p:#35d0e6" hidden><span>Invincible</span></div><div id="pSlow" style="--p:#e0b400" hidden><span>Slow traffic</span></div><div id="pShield" style="--p:#ff6b5e" hidden><span>Shield</span></div></div>
+  <div id="arrow" hidden><svg id="arrowTip" viewBox="-25 -25 50 50"><path d="M0-24L11-13A17 17 0 1 1-11-13z" fill="currentColor" stroke="#2d2140" stroke-width="2.500" stroke-linejoin="round"/></svg><span id="arrowN"></span></div>
+  <div id="hint" role="status"></div>
+  <button id="lick" aria-label="Tongue"><svg id="meter" viewBox="0 0 100 100"></svg><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="36" fill="#fff3dc"/><path d="M26 41q24 15 48 0" fill="none" stroke="#2d2140" stroke-width="5" stroke-linecap="round"/><path d="M41 47q9 3 18 0v17a9 9 0 0 1-18 0z" fill="#ff5f86" stroke="#2d2140" stroke-width="3.500"/><path d="M50 50v13" stroke="#c43a63" stroke-width="2.500" stroke-linecap="round"/></svg></button>
+</div>
+<div id="flash"></div>
+<div id="title" class="screen"><h1 aria-label="Hop Back"><span>Hop</span><span class="turn">Back</span></h1><p class="lead">Three frogs are missing. Carry each one to the pond, then turn around and go back for the next.</p><button id="go" class="big">Play</button></div>
+<div id="pause" class="screen sheet" hidden><div class="card"><h2>Paused</h2><button id="resume" class="big">Keep hopping</button><button id="restart" class="alt">Restart this street</button><button id="newP" class="alt">New random street</button><div class="two"><button id="mus" class="alt"></button><button id="sfx" class="alt"></button></div></div></div>
+<div id="end" class="screen sheet" hidden><div class="card"><h2 id="endT"></h2><p id="endP"></p><ul id="stars"></ul><button id="again" class="big">Play again</button><button id="newE" class="alt">New random street</button></div></div>
+<script>__JS__</script>
+</body>
+</html>
